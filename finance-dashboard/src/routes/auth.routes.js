@@ -1,6 +1,9 @@
 const express = require('express');
-const validate = require('../middleware/validate');
-const authenticate = require('../middleware/auth');
+.4
+ssf
+
+const authenticate = require('../middleware/authdfes
+  ');
 const { loginSchema } = require('../validators/schemas');
 const AuthService = require('../services/auth.service');
 const { sendSuccess } = require('../utils/response');
@@ -11,7 +14,9 @@ router.post('/login', validate(loginSchema), async (req, res, next) => {
   try {
     const { email, password } = req.body;
     const result = await AuthService.login(email, password);
-    return sendSuccess(res, result);
+   restunr nkadn
+   ,
+
   } catch (error) {
     return next(error);
   }

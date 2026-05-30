@@ -1,71 +1,49 @@
+# Finance Dashboard Full-Stack App
 
-## Overview
+Integrated finance dashboard application with:
 
-A scalable backend REST API for a Finance Dashboard that supports authentication, role-based access control, transaction management, and analytics.
+- Express + MongoDB backend API
+- React + Vite frontend client
+- JWT authentication
+- Role-based access control
+- Transactions management
+- Analytics dashboard with charts
 
-Built with a modular architecture following separation of concerns.# Finance Dashboard API
+## Project Root
 
-Backend REST API for a Finance Dashboard system built with Node.js, Express, MongoDB, and Mongoose.
+```text
+C:\Users\Lenovo\Documents\New project\finance-dashboard
+```
 
-## Tech Stack
-
-- Node.js v18+
-- Express.js
-- MongoDB with Mongoose
-- JWT authentication with `jsonwebtoken`
-- Zod validation
-- `bcryptjs` password hashing
-- `cors`, `helmet`, `morgan`, `dotenv`
-
-## Project Structure
+## Unified Structure
 
 ```text
 finance-dashboard/
-├── src/
-│   ├── config/
-│   │   └── database.js
-│   ├── middleware/
-│   │   ├── auth.js
-│   │   ├── rbac.js
-│   │   ├── validate.js
-│   │   └── errorHandler.js
-│   ├── models/
-│   │   ├── user.model.js
-│   │   └── transaction.model.js
-│   ├── routes/
-│   │   ├── auth.routes.js
-│   │   ├── users.routes.js
-│   │   ├── transactions.routes.js
-│   │   └── dashboard.routes.js
-│   ├── services/
-│   │   ├── auth.service.js
-│   │   ├── user.service.js
-│   │   ├── transaction.service.js
-│   │   └── dashboard.service.js
-│   ├── validators/
-│   │   └── schemas.js
-│   ├── utils/
-│   │   ├── errors.js
-│   │   └── response.js
-│   └── app.js
-├── index.js
-├── seed.js
-├── .env.example
-├── package.json
-└── README.md
+├── client/                  # React frontend
+├── src/                     # Express backend
+├── index.js                 # Backend server entry
+├── seed.js                  # Seed script
+├── package.json             # Backend + root integration scripts
+└── .env.example
 ```
 
-## Installation
+## Frontend Location
 
-Install dependencies:
-
-```bash
-npm install
+```text
+finance-dashboard/client
 ```
 
-## Environment Variables
+## Backend Location
 
-Create a `.env` file based on `.env.example`:
+```text
+finance-dashboard/src
+```
+
+## Environment Setup
+
+Create a local `.env` in the root project folder using `.env.example`.
+
+Example:
 
 ```env
 PORT=3000
@@ -76,35 +54,90 @@ JWT_EXPIRES_IN=8h
 ALLOWED_ORIGINS=http://localhost:5173
 ```
 
-## Running the App
+For the frontend, the client already includes:
 
-Start the API:
-
-```bash
-npm start
+```text
+client/.env.example
 ```
 
-Run in watch mode:
+Its default API setting is:
+
+```env
+VITE_API_BASE_URL=/api
+```
+
+That works both with:
+
+- Vite dev server + proxy
+- Express serving the built frontend
+
+## Install
+
+Backend dependencies:
+
+```bash
+npm install
+```
+
+Frontend dependencies from the root project:
+
+```bash
+npm run client:install
+```
+
+## Run in Development
+
+Backend:
 
 ```bash
 npm run dev
 ```
 
-Health check:
+Frontend:
 
-```http
-GET /health
+```bash
+npm run client:dev
 ```
 
-## Seed Demo Data
+Development URLs:
 
-Populate demo users and transactions:
+- Frontend: `http://localhost:5173`
+- Backend API: `http://localhost:3000/api`
+
+## Build the Frontend Inside the Unified Project
+
+```bash
+npm run client:build
+```
+
+This outputs the production frontend to:
+
+```text
+finance-dashboard/client/dist
+```
+
+The backend is configured to serve that built frontend automatically when `client/dist` exists.
+
+## Start the Full-Stack App
+
+After building the frontend:
+
+```bash
+npm start
+```
+
+Then the Express server serves:
+
+- API routes under `/api`
+- Frontend app from the built client
+
+## Seed Demo Data
 
 ```bash
 npm run seed
 ```
 
-Seeded login credentials:
+Demo accounts:
 
 ```text
 admin@demo.com    / Admin@12345    (role: admin)
@@ -112,173 +145,31 @@ analyst@demo.com  / Analyst@12345  (role: analyst)
 viewer@demo.com   / Viewer@12345   (role: viewer)
 ```
 
-## Authentication
+## Main Features
 
-Login endpoint:
+### Backend
 
-```http
-POST /api/auth/login
-Content-Type: application/json
-```
+- JWT auth with 8-hour expiry
+- Zod request validation
+- User management
+- Transaction CRUD with soft delete
+- Dashboard summary, category, monthly, and weekly analytics
 
-Request body:
+### Frontend
 
-```json
-{
-  "email": "admin@demo.com",
-  "password": "Admin@12345"
-}
-```
+- Login flow with token persistence
+- Protected routes
+- Light/dark mode
+- Dashboard charts and recent activity
+- Transaction list, filters, detail, create, edit, delete
+- Admin-only users management
+- Toast notifications and modal workflows
 
-Successful response includes a JWT token with 8-hour expiry.
+## Verified
 
-Use the token in protected routes:
+The integrated project was checked for:
 
-```http
-Authorization: Bearer <token>
-```
-
-## Roles
-
-- `viewer`
-- `analyst`
-- `admin`
-
-Role access:
-
-- Users management: `admin`
-- Transaction read: authenticated active users
-- Transaction write: `admin`
-- Dashboard analytics: `analyst` and `admin`
-
-## Response Format
-
-Success:
-
-```json
-{
-  "success": true,
-  "data": {},
-  "meta": {}
-}
-```
-
-Error:
-
-```json
-{
-  "success": false,
-  "error": {
-    "message": "Validation failed",
-    "code": 400,
-    "details": []
-  }
-}
-```
-
-## Main Endpoints
-
-### Auth
-
-- `POST /api/auth/login`
-- `GET /api/auth/me`
-
-### Users
-
-- `GET /api/users`
-- `POST /api/users`
-- `GET /api/users/:id`
-- `PATCH /api/users/:id`
-- `DELETE /api/users/:id`
-
-### Transactions
-
-- `GET /api/transactions`
-- `POST /api/transactions`
-- `GET /api/transactions/:id`
-- `PATCH /api/transactions/:id`
-- `DELETE /api/transactions/:id`
-
-Query params for `GET /api/transactions`:
-
-- `type`
-- `category`
-- `startDate`
-- `endDate`
-- `page`
-- `limit`
-
-### Dashboard
-
-- `GET /api/dashboard/overview`
-- `GET /api/dashboard/summary`
-- `GET /api/dashboard/categories`
-- `GET /api/dashboard/trends/monthly`
-- `GET /api/dashboard/trends/weekly`
-- `GET /api/dashboard/recent`
-
-Query params for dashboard routes:
-
-- `startDate`
-- `endDate`
-
-Extra query param for recent activity:
-
-- `limit` up to `50`
-
-## Assumptions
-
-- All amounts are in INR (single currency, no conversion logic)
-- Amounts stored as floats rounded to 2 decimal places — in production, integer paise would be used
-- Viewers can read transaction records but cannot access aggregated analytics
-- No self-registration — users are created by admins only
-- Role changes in JWT take effect on next login (stateless token tradeoff)
-- Soft delete applies to transactions only; users are hard-deleted (no legal retention requirement)
-- The `date` field on transactions is the business date, not the system timestamp
-
-## Design Decisions & Tradeoffs
-
-| Decision | Reason |
-|---|---|
-| MongoDB + Mongoose | Document model fits financial records naturally; flexible schema for notes/categories |
-| Stateless JWT (no refresh tokens) | Simpler infra for assessment; production would add refresh tokens + Redis blocklist |
-| Soft delete for transactions | Financial records need audit trail; deletedAt preserves history |
-| Hard delete for users | No legal requirement to retain former accounts |
-| Zod validation before Mongoose | Gives structured field-level errors; Mongoose errors are less user-friendly |
-| Aggregation pipelines for dashboard | Server-side grouping is far more efficient than fetching all records into JS |
-| `date` stored as YYYY-MM-DD string | Avoids timezone-related date shifts that occur with JS Date objects |
-
-## Example Postman Flow
-
-1. Call `POST /api/auth/login`
-2. Copy the returned token
-3. Set `Authorization: Bearer <token>`
-4. Test:
-   - `GET /api/auth/me`
-   - `GET /api/users`
-   - `GET /api/transactions`
-   - `GET /api/dashboard/overview`
-
-## Validation Notes
-
-- Zod validation runs before data reaches Mongoose.
-- Transaction dates must use `YYYY-MM-DD`.
-- Transaction deletion is soft-delete only using `deletedAt`.
-- Monetary values in analytics responses are rounded to 2 decimal places.
-
-## Notes
-
-- `app.listen()` is only called from `index.js`
-- MongoDB ObjectIds are exposed as string `id` in API responses
-- Password hashes are never returned in responses
-
-## Setup Instructions
-
-1. Clone the repo / unzip
-2. Install dependencies:
-   npm install
-
-3. Create .env file from .env.example
-
-4. Run the server:
-   npm run dev
+- backend app module loading successfully
+- frontend install inside `client/`
+- frontend production build inside `client/dist`
+- Express serving logic configured for the built frontend

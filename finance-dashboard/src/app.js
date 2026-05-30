@@ -1,3 +1,5 @@
+const fs = require('fs');
+const path = require('path');
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
@@ -10,6 +12,8 @@ const errorHandler = require('./middleware/errorHandler');
 const { sendError } = require('./utils/response');
 
 const app = express();
+const clientDistPath = path.join(__dirname, '..', 'client', 'dist');
+const clientIndexPath = path.join(clientDistPath, 'index.html');
 
 app.use(helmet());
 app.use(
@@ -33,6 +37,22 @@ app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/transactions', transactionRoutes);
 app.use('/api/dashboard', dashboardRoutes);
+
+if (fs.existsSync(clientDistPath)) {
+  app.use(express.static(clientDistPath));
+
+  app.use((req, res, next) => {
+    if (
+      req.method === 'GET' &&
+      !req.path.startsWith('/api') &&
+      fs.existsSync(clientIndexPath)
+    ) {
+      return res.sendFile(clientIndexPath);
+    }
+
+    return next();
+  });
+}
 
 app.use((req, res) => {
   return sendError(
